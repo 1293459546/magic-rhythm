@@ -251,22 +251,26 @@ const safeInlineJs = minifiedJs.replace(/<\/script>/gi, '<\\/script>');
 const singleHtml = createHtml(`<script>${safeInlineJs}</script>`, true);
 fs.writeFileSync(singleHtmlPath, singleHtml, 'utf8');
 
-// 5. 生成可直接上传服务器解压的 ZIP 部署包 magic-rhythm-h5.zip
-if (fs.existsSync(zipPath)) {
-  fs.unlinkSync(zipPath);
+// 5. 本地构建时生成可直接上传服务器解压的 ZIP 部署包 magic-rhythm-h5.zip (CI 环境跳过)
+let zipSizeKb = 'skipped-in-ci';
+if (!process.env.CI) {
+  if (fs.existsSync(zipPath)) {
+    fs.unlinkSync(zipPath);
+  }
+  const wildcardPath = path.join(outDir, '*');
+  execFileSync(
+    'pwsh',
+    [
+      '-NoProfile',
+      '-Command',
+      `Compress-Archive -Path "${wildcardPath}" -DestinationPath "${zipPath}" -Force`,
+    ],
+    { stdio: 'inherit' }
+  );
+  zipSizeKb = `${(fs.statSync(zipPath).size / 1024).toFixed(1)} KB`;
 }
-execFileSync(
-  'pwsh',
-  [
-    '-NoProfile',
-    '-Command',
-    `Compress-Archive -Path "${outDir}\\*" -DestinationPath "${zipPath}" -Force`,
-  ],
-  { stdio: 'inherit' }
-);
 
 const jsSizeKb = (Buffer.byteLength(minifiedJs, 'utf8') / 1024).toFixed(1);
-const zipSizeKb = (fs.statSync(zipPath).size / 1024).toFixed(1);
 const singleSizeKb = (Buffer.byteLength(singleHtml, 'utf8') / 1024).toFixed(1);
 
 console.log('====================================================');
@@ -275,6 +279,6 @@ console.log(`1. Static Deploy Folder : ${outDir}`);
 console.log(`   - index.html`);
 console.log(`   - ${jsFileName} (${jsSizeKb} KB minified)`);
 console.log(`   - favicon.svg`);
-console.log(`2. Uploadable ZIP Pack  : ${zipPath} (${zipSizeKb} KB)`);
+console.log(`2. Uploadable ZIP Pack  : ${zipPath} (${zipSizeKb})`);
 console.log(`3. Single-File Edition  : ${singleHtmlPath} (${singleSizeKb} KB)`);
 console.log('====================================================');
