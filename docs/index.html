@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no, email=no" />
+  <meta name="theme-color" content="#141522" />
+  <meta name="description" content="魔性节奏大闯关 - 致敬《节奏天国》的10关踩点卡拍休闲H5小游戏，单指秒上手！" />
+  <meta property="og:title" content="魔性节奏大闯关 - 你能闯过第6关夺命打卡钟吗？" />
+  <meta property="og:description" content="10种魔性日常踩拍玩法，建议开启声音挑战神级S评！" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>魔性节奏大闯关</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 25%, #2b2d42 0%, #141522 100%);
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #stage-wrap {
+      position: relative;
+      width: min(100vw, calc(100dvh * 390 / 844));
+      height: min(100dvh, calc(100vw * 844 / 390));
+      max-width: 450px;
+      max-height: 974px;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 5px rgba(255, 255, 255, 0.08);
+      background: #FFFBEB;
+    }
+    @media (max-width: 540px) {
+      html, body {
+        background: #FFFBEB;
+      }
+      #stage-wrap {
+        width: min(100vw, calc(100dvh * 390 / 844));
+        height: min(100dvh, calc(100vw * 844 / 390));
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    #fs-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 15px;
+      background: rgba(30, 30, 44, 0.25);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      z-index: 15;
+    }
+    #fs-btn:active {
+      transform: scale(0.95);
+    }
+    .pc-tip {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(20, 21, 34, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+      z-index: 20;
+    }
+    @media (max-width: 1180px) {
+      .pc-tip { display: none; }
+    }
+    /* 仅在触屏手机横屏时提示竖屏游玩 */
+    #rotate-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #141522;
+      color: #FFD166;
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      padding: 20px;
+    }
+    @media screen and (orientation: landscape) and (max-height: 480px) and (hover: none) and (pointer: coarse) {
+      #rotate-mask { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
+    <button id="fs-btn" type="button" aria-label="切换全屏">⛶ 全屏</button>
+  </div>
+  <div class="pc-tip">
+    💡 鼠标左键点击/长按 或 按键盘 <b>[空格键 Space]</b> 均可卡拍操作
+  </div>
+  <div id="rotate-mask">
+    <div style="font-size:42px">📱</div>
+    <div>请将手机竖屏握持，体验最佳节拍手感！</div>
+  </div>
+  <script>
+    (function() {
+      var btn = document.getElementById('fs-btn');
+      var docEl = document.documentElement;
+      var canFs = !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
+      if (btn && canFs) {
+        btn.style.display = 'inline-flex';
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var isFs = document.fullscreenElement || document.webkitFullscreenElement;
+          if (!isFs) {
+            var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            if (req) req.call(docEl).catch(function(){});
+          } else {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) exit.call(document).catch(function(){});
+          }
+        });
+        document.addEventListener('fullscreenchange', function() {
+          btn.textContent = document.fullscreenElement ? '⛶ 退出' : '⛶ 全屏';
+        });
+      }
+      // 阻止微信/iOS 双指缩放手势干扰单指连点
+      document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
+      document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
+    })();
+  </script>
+  <script src="./app.c7e31c57.js"></script>
+</body>
+</html>

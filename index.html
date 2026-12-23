@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>魔性日常大闯关 - 微信单机小游戏原型</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #2b2d42 0%, #141522 100%);
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    #stage-wrap {
+      position: relative;
+      width: min(100vw, calc(100vh * 390 / 844));
+      height: min(100vh, calc(100vw * 844 / 390));
+      max-width: 440px;
+      max-height: 952px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 6px rgba(255, 255, 255, 0.08);
+      background: #FFFDF7;
+    }
+    @media (max-width: 520px) {
+      #stage-wrap {
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    /* 模拟微信右上角胶囊按钮（纯视觉还原微信小游戏安全区） */
+    .wx-capsule {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 15px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .wx-capsule .divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.32);
+    }
+    .wx-capsule .dots {
+      letter-spacing: 1px;
+      font-weight: 900;
+    }
+    .wx-capsule .ring {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wx-capsule .ring::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .pc-tip {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(20, 21, 34, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+      z-index: 20;
+    }
+    @media (max-width: 1180px) {
+      .pc-tip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
+    <div class="wx-capsule" aria-hidden="true">
+      <span class="dots">•••</span>
+      <span class="divider"></span>
+      <span class="ring"></span>
+    </div>
+  </div>
+  <div class="pc-tip">
+    💡 鼠标左键点击/长按 或 按键盘 <b>[空格键 Space]</b> 均可操作
+  </div>
+  <script src="./dist/bundle.js"></script>
+</body>
+</html>
